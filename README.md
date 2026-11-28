@@ -8,7 +8,7 @@ A workout tracking app for logging exercises, sets, reps, and weights. Built wit
 
 - Start an empty workout or use a Push, Pull, Arms, or Legs template.
 - Browse 48 exercises with muscle illustrations, equipment labels, search, and filters.
-- Add or remove exercises, adjust sets and reps, and record optional weights in kilograms.
+- Add or remove exercises and individual sets, adjust reps, and record optional weights in kilograms.
 - Mark completed sets and save a session to History.
 - Review session details, rename workouts, and search by workout or exercise name.
 - Repeat a saved workout as a fresh draft with the same exercises and sets.
@@ -45,7 +45,7 @@ For an Android emulator, run `npm run android`. The iOS simulator requires macOS
 ## Logging a workout
 
 1. Select **Start Empty Workout** or a routine template.
-2. Add exercises, enter reps and optional weight for each set, and add an optional workout note.
+2. Add exercises, enter reps and optional weight for each set, remove sets you do not need, and add an optional workout note.
 3. Check off the sets you complete.
 4. Select **Finish & save workout** to save the session and open History.
 
@@ -63,7 +63,7 @@ If another workout is already in progress, EMBER asks before replacing it. The r
 
 ## Editing a saved workout
 
-Open a session from History and select **Edit workout** to load its completed sets into the workout editor. Change reps or weights, add or remove exercises and sets, or update the workout name and note, then select **Save changes**.
+Open a session from History and select **Edit workout** to load its completed sets into the workout editor. Change reps or weights, add or remove exercises and individual sets, or update the workout name and note, then select **Save changes**.
 
 Edits update the existing session instead of creating a copy. Only checked sets are saved, and the original workout date and recorded duration are kept, so Profile totals and weekly activity stay consistent.
 
