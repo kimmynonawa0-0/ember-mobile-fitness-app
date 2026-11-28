@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { beginEdit, newExercise, finishSession, MAX_NOTES_LENGTH, sessionSearchText, summarize, repeatWorkout, updateSession, weeklySummary } from './workouts.js';
+import { beginEdit, newExercise, finishSession, MAX_NOTES_LENGTH, removeSet, sessionSearchText, summarize, repeatWorkout, updateSession, weeklySummary } from './workouts.js';
 
 function draft() {
   return { id: 'session', name: '  Morning session  ', startedAt: '2026-09-19T08:00:00Z', exercises: [newExercise('Push-ups'), newExercise('Squats')] };
@@ -237,6 +237,35 @@ test('starts weeks on Monday and resets the streak without a current-week workou
   });
 });
 
+test('removes a set from an exercise without mutating it', () => {
+  const exercise = {
+    id: 'exercise',
+    name: 'Squats',
+    sets: [
+      { id: 'set-one', reps: '12', weight: '20', done: true },
+      { id: 'set-two', reps: '8', weight: '', done: false },
+      { id: 'set-three', reps: '6', weight: '25', done: true },
+    ],
+  };
+  const snapshot = JSON.stringify(exercise);
+  const updated = removeSet(exercise, 'set-two');
+  assert.equal(updated.id, exercise.id);
+  assert.equal(updated.name, 'Squats');
+  assert.deepEqual(updated.sets.map(set => set.id), ['set-one', 'set-three']);
+  assert.deepEqual(updated.sets.map(set => set.done), [true, true]);
+  assert.equal(JSON.stringify(exercise), snapshot);
+});
+test('keeps the last set when removing the only remaining set', () => {
+  const exercise = { id: 'exercise', name: 'Squats', sets: [{ id: 'set-one', reps: '10' }] };
+  const updated = removeSet(exercise, 'set-one');
+  assert.deepEqual(updated.sets.map(set => set.id), ['set-one']);
+});
+test('ignores missing sets and exercises without a set list', () => {
+  const exercise = { id: 'exercise', name: 'Squats', sets: [{ id: 'set-one' }, { id: 'set-two' }] };
+  assert.equal(removeSet(exercise, 'set-missing'), exercise);
+  assert.equal(removeSet({ id: 'exercise', name: 'Squats' }, 'set-one').sets, undefined);
+  assert.equal(removeSet(null, 'set-one'), null);
+});
 test('builds searchable text from workout name, notes, and exercises', () => {
   const session = savedWorkout();
   session.name = 'Leg Day';
