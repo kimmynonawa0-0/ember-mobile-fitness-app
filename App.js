@@ -6,7 +6,7 @@ import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { beginEdit, newExercise, summarize, finishSession, MAX_NOTES_LENGTH, repeatWorkout, sessionSearchText, updateSession, weeklySummary } from './src/workouts';
+import { beginEdit, newExercise, removeSet, summarize, finishSession, MAX_NOTES_LENGTH, repeatWorkout, sessionSearchText, updateSession, weeklySummary } from './src/workouts';
 
 import ExercisePicker from './src/ExercisePicker';
 import { routines } from './src/routines';
@@ -162,10 +162,11 @@ function Workout({ navigation, route }) {
       {draft.exercises.map(exercise => <View key={exercise.id} style={s.card}>
         <View style={s.row}><Text style={[s.heading, s.flex]}>{exercise.name}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Remove ${exercise.name}`} style={s.iconButton} onPress={() => { setDraft({ ...draft, exercises: draft.exercises.filter(e => e.id !== exercise.id) }); }}><Icon name="trash-outline" color={colors.muted} /></Pressable></View>
         <View style={s.row}><Text style={[s.muted, { width: 32 }]}>Set</Text><Text style={[s.muted, s.flex]}>Reps</Text><Text style={[s.muted, s.flex]}>Kg</Text><Text style={s.muted}>Done</Text></View>
-        {exercise.sets.map((set, index) => <View key={set.id} style={s.row}><Text style={[s.body, { width: 32 }]}>{index + 1}</Text>
+        {exercise.sets.map((set, index) => <View key={set.id} style={[s.row, s.setRow]}><Text style={[s.body, { width: 32 }]}>{index + 1}</Text>
           <Input style={s.flex} accessibilityLabel={`${exercise.name} set ${index + 1} reps`} keyboardType="number-pad" value={set.reps} maxLength={4} onChangeText={reps => updateExercise(exercise.id, e => ({ ...e, sets: e.sets.map(x => x.id === set.id ? { ...x, reps } : x) }))} />
           <Input style={s.flex} accessibilityLabel={`${exercise.name} set ${index + 1} weight in kilograms`} keyboardType="decimal-pad" placeholder="0" value={set.weight} maxLength={6} onChangeText={weight => updateExercise(exercise.id, e => ({ ...e, sets: e.sets.map(x => x.id === set.id ? { ...x, weight } : x) }))} />
           <Pressable accessibilityRole="checkbox" accessibilityLabel={`${exercise.name} set ${index + 1} completed`} accessibilityState={{ checked: set.done }} style={[s.check, set.done && { backgroundColor: colors.blue }]} onPress={() => updateExercise(exercise.id, e => ({ ...e, sets: e.sets.map(x => x.id === set.id ? { ...x, done: !x.done } : x) }))}><Icon name={set.done ? 'checkmark' : 'ellipse-outline'} size={20} /></Pressable>
+          {exercise.sets.length > 1 && <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${exercise.name} set ${index + 1}`} style={({ pressed }) => [s.setRemove, pressed && { opacity: 0.5 }]} onPress={() => updateExercise(exercise.id, e => removeSet(e, set.id))}><Icon name="remove-circle-outline" size={22} color={colors.muted} /></Pressable>}
         </View>)}
         <Button title="Add set" secondary onPress={() => updateExercise(exercise.id, e => ({ ...e, sets: [...e.sets, { id: `${Date.now()}-${e.sets.length}`, reps: '10', weight: '', done: false }] }))} />
       </View>)}
@@ -344,6 +345,8 @@ const s = StyleSheet.create({
   routineTitle: { color: colors.text, fontSize: 17, textAlign: 'center' },
   card: { backgroundColor: colors.card, padding: 18, borderRadius: 12, gap: 14, marginBottom: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  setRow: { gap: 8 },
+  setRemove: { width: 28, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   button: { minHeight: 48, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 10, backgroundColor: '#a9401c', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   buttonText: { color: '#fff', fontWeight: '500', fontSize: 16 },
   secondary: { backgroundColor: '#2b2b2d' },
