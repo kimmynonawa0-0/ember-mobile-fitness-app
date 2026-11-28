@@ -63,6 +63,11 @@ export function beginEdit(session) {
     exercises,
   };
 }
+export function removeSet(exercise, setId) {
+  const sets = Array.isArray(exercise?.sets) ? exercise.sets : [];
+  if (sets.length < 2 || !sets.some(set => set.id === setId)) return exercise;
+  return { ...exercise, sets: sets.filter(set => set.id !== setId) };
+}
 export function summarize(sessions) {
   return sessions.reduce((total, session) => {
     total.minutes += session.durationMinutes;
